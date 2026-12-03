@@ -418,6 +418,7 @@ function openCar(id) {
   $('#dName').textContent = `${carName(c)} ${c.year}`;
   $('#dDesc').textContent = c.desc || 'Sin descripción.';
   $('#dPrice').textContent = money(c.price);
+  $('#mPrice').textContent = money(c.price);
   $('#dSpecs').innerHTML = [
     ['users', c.seats, 'Pasajeros'], ['gear', c.trans, 'Transmisión'],
     ['fuel', c.fuel, 'Combustible'], ['bag', c.bags, 'Maletas']
@@ -484,6 +485,13 @@ $('#galleryMain').addEventListener('touchend', e => {
   if (Math.abs(dx) > 40) { e.preventDefault(); showPhoto(galIndex + (dx < 0 ? 1 : -1)); }
 });
 
+// Botón "Reservar ahora" del teléfono: baja hasta el calendario
+$('#mBookBtn').addEventListener('click', () => {
+  const modal = $('#carModal');
+  const top = $('#bookingSection').getBoundingClientRect().top - modal.getBoundingClientRect().top + modal.scrollTop - 70;
+  modal.scrollTo({ top, behavior: 'smooth' });
+});
+
 /* ---------- Visor de fotos en grande ---------- */
 let lbPhotos = [], lbIndex = 0, lbTimer = null;
 function openLightbox(photos, index, caption) {
@@ -524,7 +532,8 @@ $('#lightbox').addEventListener('touchend', e => {
 /* ---------- Calendario ---------- */
 function renderCalendar() {
   const y = calMonth.getFullYear(), m = calMonth.getMonth();
-  $('#calTitle').textContent = calMonth.toLocaleDateString('es-DO', { month: 'long', year: 'numeric' });
+  const mName = calMonth.toLocaleDateString('es-DO', { month: 'long' });
+  $('#calTitle').textContent = `${mName[0].toUpperCase()}${mName.slice(1)} ${y}`;
   const offset = (new Date(y, m, 1).getDay() + 6) % 7;
   const total = new Date(y, m + 1, 0).getDate();
   const today = todayISO();
