@@ -46,8 +46,8 @@ function paintIcons(root = document) {
    con ese correo interno.
 ------------------------------------------------ */
 const CFG = {
-  SUPABASE_URL: 'https://TU-PROYECTO.supabase.co',
-  SUPABASE_ANON_KEY: 'TU_ANON_KEY',
+  SUPABASE_URL: 'https://sivddmwjxrzqhnbkodbd.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_Ea-wgQ2J_sTnfcicmE4CgQ_q4FFAQ-7',
   ADMIN_DOMAIN: 'rentcar-admin.com'
 };
 const configured = CFG.SUPABASE_URL && !CFG.SUPABASE_URL.includes('TU-PROYECTO') && CFG.SUPABASE_ANON_KEY && CFG.SUPABASE_ANON_KEY !== 'TU_ANON_KEY';
