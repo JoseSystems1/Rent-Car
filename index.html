@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rent Car | Reserva tu vehículo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="config-warning" id="configWarning" hidden></div>
+
+  <!-- BARRA SUPERIOR DE CONTACTO -->
+  <div class="topbar">
+    <div class="container topbar-inner" id="topbar"></div>
+  </div>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo" data-view="catalog">
+        <span class="logo-mark">R</span>
+        <span id="brandName">Rent Car</span>
+      </a>
+      <nav class="nav-links">
+        <button class="nav-btn active" data-view="catalog">Vehículos</button>
+        <button class="nav-btn" data-view="my-bookings">Mis reservas</button>
+        <a class="nav-btn" href="#contacto" id="navContact">Contacto</a>
+        <button class="nav-btn admin-btn" id="adminBtn"><i data-ic="lock"></i> Admin</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <div class="container hero-inner">
+      <div class="hero-text">
+        <span class="hero-tag">Alquiler de vehículos</span>
+        <h1>Encuentra el vehículo <span class="red">perfecto</span> para tu viaje</h1>
+        <p>Consulta la disponibilidad en tiempo real, elige tus fechas y reserva en minutos. Sin cargos ocultos.</p>
+        <div class="hero-points">
+          <span><i data-ic="shield"></i> Seguro disponible</span>
+          <span><i data-ic="calendar"></i> Cancelación gratis 24 h</span>
+          <span><i data-ic="clock"></i> Reserva en minutos</span>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <img id="heroImg" src="" alt="">
+      </div>
+    </div>
+    <div class="container">
+      <div class="hero-search">
+        <div class="field">
+          <label>Buscar modelo</label>
+          <input type="text" id="searchInput" placeholder="Ej: Toyota, SUV, 2024...">
+        </div>
+        <div class="field">
+          <label>Categoría</label>
+          <select id="categoryFilter"><option value="">Todas</option></select>
+        </div>
+        <div class="field">
+          <label>Transmisión</label>
+          <select id="transFilter">
+            <option value="">Todas</option><option>Automática</option><option>Manual</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Ordenar por</label>
+          <select id="sortBy">
+            <option value="">Recomendados</option>
+            <option value="price-asc">Precio: menor a mayor</option>
+            <option value="price-desc">Precio: mayor a menor</option>
+            <option value="year-desc">Más nuevos</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+
+    <!-- CATÁLOGO -->
+    <section class="view active" id="view-catalog">
+      <div class="fleet-head">
+        <div class="fleet-title">
+          <span class="eyebrow line">Nuestra flota</span>
+          <h2>Modelos disponibles</h2>
+          <p>Vehículos revisados, limpios y listos para entregar. Elige una categoría o busca tu modelo ideal.</p>
+        </div>
+        <div class="fleet-count">
+          <strong id="resultNum">0</strong>
+          <span id="resultCount"></span>
+        </div>
+      </div>
+      <div class="fleet-bar">
+        <div class="chips" id="categoryChips"></div>
+      </div>
+      <div class="car-grid" id="carGrid"></div>
+    </section>
+
+    <!-- MIS RESERVAS -->
+    <section class="view" id="view-my-bookings">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Clientes</span>
+          <h2>Consultar mi reserva</h2>
+        </div>
+      </div>
+      <div class="card lookup">
+        <p class="muted">Introduce tu código de reserva o el correo con el que reservaste.</p>
+        <div class="lookup-row">
+          <input type="text" id="lookupInput" placeholder="Ej: RC-4F8K2 o correo@ejemplo.com">
+          <button class="btn btn-primary" id="lookupBtn">Buscar</button>
+        </div>
+      </div>
+      <div id="lookupResults" class="booking-list"></div>
+    </section>
+
+    <!-- ADMIN -->
+    <section class="view" id="view-admin">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Administración</span>
+          <h2>Panel de control</h2>
+        </div>
+        <div class="head-actions">
+          <button class="btn btn-primary" id="addCarBtn">+ Agregar vehículo</button>
+          <button class="btn btn-ghost" id="logoutBtn">Cerrar sesión</button>
+        </div>
+      </div>
+
+      <div class="stats" id="adminStats"></div>
+
+      <div class="tabs">
+        <button class="tab active" data-tab="fleet">Flota</button>
+        <button class="tab" data-tab="bookings">Reservas</button>
+        <button class="tab" data-tab="contact">Contacto y empresa</button>
+      </div>
+
+      <div class="tab-panel active" id="tab-fleet">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Vehículo</th><th>Categoría</th><th>Precio/día</th><th>Estado</th><th>Reservas</th><th></th></tr></thead>
+            <tbody id="fleetTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-bookings">
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Código</th><th>Cliente</th><th>Vehículo</th><th>Fechas</th><th>Total</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="bookingsTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-panel" id="tab-contact">
+        <form class="card settings-form" id="settingsForm">
+          <h3>Información de contacto</h3>
+          <p class="muted">Estos datos aparecen en la página para que los clientes puedan escribirte.</p>
+          <div class="row-2">
+            <div class="field"><label>Nombre de la empresa</label><input id="sCompany" required></div>
+            <div class="field"><label>WhatsApp (con código de país)</label><input id="sWhatsapp" placeholder="18095551234"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Teléfono para llamadas</label><input id="sPhone" placeholder="809-555-1234"></div>
+            <div class="field"><label>Correo electrónico</label><input type="email" id="sEmail" placeholder="reservas@empresa.com"></div>
+          </div>
+          <div class="row-2">
+            <div class="field"><label>Dirección</label><input id="sAddress"></div>
+            <div class="field"><label>Horario</label><input id="sHours" placeholder="Lun - Sáb: 8:00 AM - 6:00 PM"></div>
+          </div>
+          <div class="field"><label>Mensaje predeterminado de WhatsApp</label><input id="sMessage" placeholder="Hola, quiero información sobre un alquiler"></div>
+          <div class="form-actions"><button class="btn btn-primary">Guardar información</button></div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- CONTACTO PÚBLICO -->
+  <section class="contact-section" id="contacto">
+    <div class="container contact-inner">
+      <div>
+        <span class="eyebrow light">Contacto</span>
+        <h2>¿Tienes preguntas? Escríbenos</h2>
+        <p>Te ayudamos a elegir el vehículo ideal, a resolver dudas sobre tu reserva o a pedir una cotización especial.</p>
+      </div>
+      <div class="contact-cards" id="contactCards"></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>© <span id="year"></span> <span id="footerBrand">Rent Car</span>. Todos los derechos reservados.</span>
+      <span id="footerAddress"></span>
+    </div>
+  </footer>
+
+  <!-- BOTÓN FLOTANTE WHATSAPP -->
+  <a class="wa-float" id="waFloat" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp"><i data-ic="whatsapp"></i></a>
+
+  <!-- MODAL: DETALLE DEL VEHÍCULO -->
+  <div class="modal" id="carModal">
+    <div class="modal-box modal-xl">
+      <div class="detail-header">
+        <div>
+          <span class="badge" id="dCategory"></span>
+          <h2 id="dName"></h2>
+        </div>
+        <div class="detail-header-right">
+          <div class="dh-price"><span id="dPrice"></span><small>/ día</small></div>
+          <button class="icon-btn" data-close aria-label="Cerrar"><i data-ic="x"></i></button>
+        </div>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-left">
+          <div class="gallery-main" id="galleryMain">
+            <img id="galleryImg" src="" alt="">
+            <button class="gal-nav prev" id="galPrev" aria-label="Anterior"><i data-ic="chevL"></i></button>
+            <button class="gal-nav next" id="galNext" aria-label="Siguiente"><i data-ic="chevR"></i></button>
+            <button class="gal-expand" id="galExpand"><i data-ic="expand"></i> Ver en grande</button>
+            <span class="gal-count" id="galCount"></span>
+            <div class="gal-progress"><span id="galProgress"></span></div>
+          </div>
+          <div class="gallery-thumbs" id="galleryThumbs"></div>
+
+          <div class="detail-block">
+            <h4>Descripción</h4>
+            <p class="muted" id="dDesc"></p>
+          </div>
+
+          <div class="detail-block">
+            <h4>Especificaciones</h4>
+            <div class="specs" id="dSpecs"></div>
+          </div>
+
+          <div class="detail-block" id="featuresBlock">
+            <h4>Equipamiento</h4>
+            <div class="feature-list" id="dFeatures"></div>
+          </div>
+
+          <div class="detail-block">
+            <h4>Requisitos para alquilar</h4>
+            <ul class="req-list">
+              <li><i data-ic="check"></i> Licencia de conducir vigente</li>
+              <li><i data-ic="check"></i> Cédula o pasaporte</li>
+              <li><i data-ic="check"></i> Tarjeta de crédito para el depósito</li>
+              <li><i data-ic="check"></i> Edad mínima: 21 años</li>
+            </ul>
+          </div>
+
+          <div class="detail-contact" id="detailContact"></div>
+        </div>
+
+        <aside class="detail-right">
+          <div class="booking-card">
+            <h4>Disponibilidad</h4>
+            <div class="calendar">
+              <div class="cal-head">
+                <button type="button" class="cal-nav" id="calPrev"><i data-ic="chevL"></i></button>
+                <strong id="calTitle"></strong>
+                <button type="button" class="cal-nav" id="calNext"><i data-ic="chevR"></i></button>
+              </div>
+              <div class="cal-week"><span>Lu</span><span>Ma</span><span>Mi</span><span>Ju</span><span>Vi</span><span>Sá</span><span>Do</span></div>
+              <div class="cal-days" id="calDays"></div>
+              <div class="cal-legend">
+                <span><i class="lg available"></i>Disponible</span>
+                <span><i class="lg booked"></i>Reservado</span>
+                <span><i class="lg selected"></i>Tu selección</span>
+              </div>
+              <p class="cal-hint" id="calHint"></p>
+            </div>
+
+            <form id="bookingForm" class="booking-form">
+              <div class="row-2">
+                <div class="field"><label>Recogida</label><input type="date" id="startDate" required></div>
+                <div class="field"><label>Devolución</label><input type="date" id="endDate" required></div>
+              </div>
+              <div class="row-2">
+                <div class="field"><label>Hora</label><input type="time" id="pickupTime" value="10:00" required></div>
+                <div class="field">
+                  <label>Lugar de recogida</label>
+                  <select id="pickupPlace">
+                    <option>Oficina principal</option>
+                    <option>Aeropuerto</option>
+                    <option>Entrega a domicilio (+$25)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field"><label>Nombre completo</label><input type="text" id="cName" required></div>
+              <div class="row-2">
+                <div class="field"><label>Correo</label><input type="email" id="cEmail" required></div>
+                <div class="field"><label>Teléfono</label><input type="tel" id="cPhone" required></div>
+              </div>
+              <div class="extras">
+                <label class="check"><input type="checkbox" id="exInsurance"> Seguro full cobertura <span>+$15/día</span></label>
+                <label class="check"><input type="checkbox" id="exGps"> GPS <span>+$5/día</span></label>
+                <label class="check"><input type="checkbox" id="exChild"> Asiento para niño <span>+$7/día</span></label>
+              </div>
+              <div class="summary" id="summary"></div>
+              <button type="submit" class="btn btn-primary btn-block" id="bookBtn">Confirmar reserva</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <!-- VISOR DE FOTOS EN GRANDE -->
+  <div class="lightbox" id="lightbox">
+    <button class="lb-close" id="lbClose" aria-label="Cerrar"><i data-ic="x"></i></button>
+    <button class="lb-nav prev" id="lbPrev" aria-label="Anterior"><i data-ic="chevL"></i></button>
+    <img id="lbImg" src="" alt="">
+    <button class="lb-nav next" id="lbNext" aria-label="Siguiente"><i data-ic="chevR"></i></button>
+    <div class="lb-bottom">
+      <span id="lbCaption"></span>
+      <span id="lbCount"></span>
+    </div>
+  </div>
+
+  <!-- MODAL: DETALLE DE RESERVA -->
+  <div class="modal" id="bookingModal">
+    <div class="modal-box">
+      <button class="modal-close" data-close aria-label="Cerrar"><i data-ic="x"></i></button>
+      <div id="bookingDetail"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: LOGIN ADMIN -->
+  <div class="modal" id="loginModal">
+    <div class="modal-box modal-sm">
+      <button class="modal-close" data-close aria-label="Cerrar"><i data-ic="x"></i></button>
+      <h3>Acceso administrador</h3>
+      <p class="muted">Inicia sesión con tu usuario de administrador.</p>
+      <form id="loginForm">
+        <div class="field"><label>Usuario</label><input type="text" id="adminEmail" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="Ej: admin"></div>
+        <div class="field"><label>Contraseña</label><input type="password" id="adminPass" required autocomplete="current-password"></div>
+        <p class="error" id="loginError"></p>
+        <button class="btn btn-primary btn-block" id="loginBtn">Entrar</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: AGREGAR / EDITAR VEHÍCULO -->
+  <div class="modal" id="editModal">
+    <div class="modal-box modal-lg">
+      <button class="modal-close" data-close aria-label="Cerrar"><i data-ic="x"></i></button>
+      <h3 id="editTitle">Agregar vehículo</h3>
+      <form id="carForm">
+        <div class="row-2">
+          <div class="field"><label>Marca</label><input id="fBrand" required></div>
+          <div class="field"><label>Modelo</label><input id="fModel" required></div>
+        </div>
+        <div class="row-3">
+          <div class="field"><label>Año</label><input type="number" id="fYear" required></div>
+          <div class="field">
+            <label>Categoría</label>
+            <select id="fCategory">
+              <option>Económico</option><option>Sedán</option><option>SUV</option>
+              <option>Pickup</option><option>Lujo</option><option>Deportivo</option><option>Van</option>
+            </select>
+          </div>
+          <div class="field"><label>Precio por día ($)</label><input type="number" id="fPrice" min="1" required></div>
+        </div>
+        <div class="row-3">
+          <div class="field"><label>Pasajeros</label><input type="number" id="fSeats" min="1" required></div>
+          <div class="field"><label>Transmisión</label><select id="fTrans"><option>Automática</option><option>Manual</option></select></div>
+          <div class="field"><label>Combustible</label><select id="fFuel"><option>Gasolina</option><option>Diésel</option><option>Híbrido</option><option>Eléctrico</option></select></div>
+        </div>
+        <div class="row-2">
+          <div class="field"><label>Maletas</label><input type="number" id="fBags" min="0" required></div>
+          <div class="field"><label>Estado</label><select id="fActive"><option value="1">Activo (visible)</option><option value="0">En mantenimiento (oculto)</option></select></div>
+        </div>
+        <div class="field"><label>Descripción</label><textarea id="fDesc" rows="3"></textarea></div>
+        <div class="field"><label>Equipamiento (separado por comas)</label><input id="fFeatures" placeholder="A/C, Bluetooth, Cámara de reversa"></div>
+
+        <div class="field">
+          <label>Fotos del vehículo</label>
+          <div class="upload-zone" id="uploadZone">
+            <input type="file" id="fPhotos" accept="image/*" multiple hidden>
+            <i data-ic="camera"></i>
+            <p><strong>Haz clic o arrastra las fotos aquí</strong><br><span class="muted">Se optimizan automáticamente. La primera es la portada.</span></p>
+          </div>
+          <div class="url-row">
+            <input id="fPhotoUrl" placeholder="...o pega la URL de una imagen">
+            <button type="button" class="btn btn-ghost" id="addUrlBtn">Añadir</button>
+          </div>
+          <div class="photo-preview" id="photoPreview"></div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-ghost" data-close>Cancelar</button>
+          <button class="btn btn-primary" id="saveCarBtn">Guardar vehículo</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
